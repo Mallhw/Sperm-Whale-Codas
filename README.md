@@ -21,3 +21,5 @@ The data isn't copied into this repo because the source repo has no license.
 5. **Rubato**: neighbouring codas vs. random codas (simplified test)
 6. **Ornamentation**: a crude extra-click detector (unverified)
 7. Ideas to try next
+
+See also `dataset_tour.ipynb`: a plot-by-plot tour of every column, the conversations file, and why rhythm clustering finds 28 types instead of 18.
