@@ -1,5 +1,12 @@
+# Python 3.11 recommended (torch wheels lag the newest Python releases).
 numpy
 pandas
-matplotlib
+scipy
 scikit-learn
+matplotlib
+seaborn
 jupyter
+# CPU-only is enough here. On macOS the default wheel is already CPU (+MPS).
+# On Linux, install the CPU build with:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch

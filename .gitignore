@@ -1,6 +1,26 @@
+# data cache used by the two original root notebooks (data now lives in the submodule)
 data/
 .ipynb_checkpoints/
 __pycache__/
-.venv/
+*.pyc
+.venv
 .DS_Store
 .jupyter-url
+
+# model checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+checkpoints/
+
+# large binaries (keep the repo small: nothing over ~10 MB)
+*.npy
+*.npz
+*.h5
+*.parquet
+*.zip
+*.tar
+*.tar.gz
+*.wav
+*.flac
