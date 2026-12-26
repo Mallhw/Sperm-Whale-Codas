@@ -1,0 +1,15 @@
+,DominicaCodas,dialogues
+rows,8719.0,3840.0
+missing_cells,0.0,0.0
+duplicate_rows,3.0,0.0
+negative_icis,0.0,0.0
+nclicks_minus1_ne_n_ici,3.0,0.0
+zero_gap_before_real_gap,2.0,0.0
+duration_off_by_over_5ms,1.0,1.0
+max_abs_duration_error_s,0.0096,6.95
+duration_le_0,9.0,8.0
+duration_over_2s,21.0,2.0
+ici_under_10ms,23.0,24.0
+ici_over_1s,0.0,1.0
+nclicks_min,1.0,1.0
+nclicks_max,10.0,29.0

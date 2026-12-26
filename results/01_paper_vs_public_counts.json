@@ -1,0 +1,20 @@
+{
+  "dialogue rows in public CSV": 3840,
+  "paper's stated dialogue codas": 3948,
+  "difference": 108,
+  "dialogue rows with > 10 clicks": 153,
+  "dialogue rows with < 3 clicks": 14,
+  "dialogue rows with 3-10 clicks": 3673,
+  "dialogue rows not in catalogue, <= 10 clicks": 59,
+  "catalogue rows from 2014-16": 3789,
+  "  of which appear in dialogues": 3628,
+  "  of which are EC2 (12 Apr 2016, unit ZZZ; no tag in dialogues)": 135,
+  "CodaType labels, all": 35,
+  "  NOISE placeholder labels": 10,
+  "  real types, both clans": 25,
+  "  real types, EC1 only": 24,
+  "  real types seen in dialogues": 22,
+  "  real types after merging tempo suffixes (5R1/5R2/5R3 -> 5R ...)": 20,
+  "  real types with >= 20 catalogue codas": 25,
+  "catalogue rows that are EC1": 7770
+}
