@@ -165,3 +165,42 @@ Whales start codas together far more often than independent calling would produc
 - **Rhythm is not copied reply by reply** (no effect inside 20 s). **Tempo and duration are, slightly** (about 1.4 points of tempo match and 7 ms of duration beyond what the replier was already doing).
 - Overlapping replies track duration more closely than non-overlapping ones (0.165 s vs 0.189 s gap; both beat their 60 s controls), which agrees with the paper's finding that chorusing whales match rubato.
 - For scale: a whale following itself repeats the rhythm 79% of the time and the tempo 84%.
+
+## Step 4: wrap-up
+
+### What reproduced
+
+- Tempo: five modes at 0.33, 0.51, 0.80, 1.02, 1.26 s, exact.
+- Rubato: 0.0538 s between adjacent same-whale codas vs 0.078 s for random same-type codas, p = 0.0001; Spearman 0.57. Exact.
+- Rhythm labels for the dialogue codas from the authors' 18 centres: 100% identical.
+- Ornament position at the start and end of call sequences: exact with the authors' flags, and reproduced with our own detector.
+
+### What did not reproduce, or needs a caveat
+
+- The 18 rhythm types cannot be recovered by clustering (ARI 0.60 at best; click count alone gives 0.49). They are an expert input.
+- "Five tempos" holds only for KDE bandwidths of about 0.03 to 0.04 s.
+- The paper's row counts (3,948 codas, n = 2,593 pairs) do not match the public file (3,840 and 2,647).
+- The Spearman 0.57 starts from a built-in 0.49.
+- Against random partners from the same whale in the same bout the rubato gap is 0.018 s (0.026 vs 0.044), about a third of the 0.050 s gap against the paper-style null (0.026 vs 0.076). Still significant.
+- The ornament rule in the Results text flags twice as many codas as the authors did and shows no position effect; the Table 1 wording works. The "end of sequence" effect does not survive a within-sequence shuffle with our flags.
+- The authors' ornament adjustment in the rubato code is a no-op (off-by-one column).
+
+### Best new result
+
+**A whale's next coda is predicted much better by its own previous coda than by the previous coda in the conversation: 66.2% vs 50.3% accuracy on held-out tag deployments (+15.9 points, 95% interval +10.2 to +19.8).** Control: shuffling which whale said what inside each bout removes the gain (51.5%). A second control, shuffling coda order inside each bout, drops it to 48.0%.
+
+Together with part c this gives one picture: whales in a bout run **parallel, synchronised streams**. They time their codas to each other (41% overlap vs 24% by chance) and nudge tempo toward each other, but each whale's coda *type* follows its own sequence.
+
+### Biggest limitations
+
+1. **No audio.** Everything is built from click times that someone already extracted and assigned to a whale. Click detection errors, missed quiet codas and speaker assignment mistakes cannot be checked, and features outside timing (spectral content, click amplitude) are unavailable. "Overlap" depends entirely on correct speaker assignment.
+2. **No behaviour labels.** Nothing says what the whales were doing (diving, socialising, nursing). Any "meaning" of a coda, an ornament or a tempo shift is out of reach, and bout-level drift that looks like imitation could be shared context.
+3. **Few independent recordings.** 3,840 codas sound like a lot, but they come from 22 tag deployments on 13 days, one of which holds a third of the data, and all from one clan. Fold-to-fold spread is large. Only the tagged whale is identified; every other speaker is an unidentified number that restarts per tag.
+4. Tokens rely on the authors' rhythm centres and our own ornament rule, which agrees with the authors' flags only 84% / 75% (precision / recall).
+5. Small-model caveat: the GRU had about 3,000 training codas per fold. Its failure to use speaker identity says little about what a better-designed or better-fed model could do.
+
+### Three ideas for next steps
+
+1. **Per-speaker state model.** Give each whale in a bout its own recurrent state (or simply feed the model that whale's last coda) plus a shared conversation state, and measure how much the *other* whale's codas add beyond the whale's own history. That turns the best result here into a direct test of how much of an exchange is interaction.
+2. **Continuous prediction instead of tokens.** Predict the next coda's duration and ICIs as numbers (given the speaker), so rubato and tempo matching are modelled directly and the hand-made tempo bins and rhythm centres drop out. Evaluate with the same tag-grouped folds and the same two shuffles.
+3. **Test chorusing as coupled oscillators.** The reply-latency histogram (a spike near 0 s, a dip, a bump at one call period) is what two phase-locking 4-second cycles would produce. Fit each whale's call period and ask whether a whale shifts its phase after hearing another, and whether ornaments or tempo changes predict who drops out or joins. Needs only the timing already in the file; getting the behaviour data the paper mentions (available from the authors on request) would let these events be tied to dives.

@@ -56,17 +56,40 @@ FINDINGS.md   what each step showed
 
 ## Reproduce
 
-Run the notebooks in order from the repo root. Each one rewrites its own files
-in `figures/` and `results/`.
+Run the three notebooks in order from the repo root. Each one runs top to bottom
+and rewrites its own files in `figures/` and `results/`. Random seeds are fixed.
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace notebooks/01_overview.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/01_overview.ipynb      # ~15 s
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_reproduce.ipynb     # ~1.5 min
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3000 notebooks/03_experiments.ipynb   # ~7 min, CPU only
 ```
+
+Or open them with `jupyter lab` and run all cells.
 
 | notebook | what it does |
 |---|---|
 | `notebooks/01_overview.ipynb` | load both CSVs, row-level sanity checks, summary stats, paper-vs-public count differences |
 | `notebooks/02_reproduce.ipynb` | exchange plots, tempo KDE, rhythm clustering, rubato permutation tests, ornament detection; scoreboard vs the paper |
+| `notebooks/03_experiments.ipynb` | next-coda prediction (n-grams, GRU), who's talking, turn-taking; every result with a shuffled control |
+
+| module | what is in it |
+|---|---|
+| `src/load.py` | loaders, sanity report, catalogue-to-dialogue label join |
+| `src/features.py` | rhythm, tempo, rubato and ornament functions; the authors' exact rubato procedure |
+| `src/tokens.py` | coda tokens and per-REC sequences, plus the two shuffle controls |
+| `src/nextcoda.py` | backoff n-gram models and the GRU |
+| `src/experiments.py` | cross-validation runners for the Step 3 experiments |
+
+Notes:
+
+- Train/test splits are never made at the coda level. Dialogue experiments hold
+  out whole tag deployments; catalogue experiments hold out whole recording days.
+- `02_reproduce.ipynb` loads three small pickles from the submodule
+  (`ornaments.p`, `rhythms.p`, `mean_codas.p`) to compare with the authors'
+  labels. They contain only integers and numpy arrays.
+- Results can differ in the last digit across library versions. This was run
+  with Python 3.11, numpy 2.4, pandas 3.1, scikit-learn 1.9, torch 2.15.
 
 ## Earlier notebooks
 
