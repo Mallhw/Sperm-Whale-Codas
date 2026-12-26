@@ -1,0 +1,12 @@
+{
+  "whales": 4,
+  "tags": 10,
+  "codas": 522,
+  "accuracy": 0.60727969348659,
+  "majority_accuracy": 0.5804597701149425,
+  "balanced_accuracy": 0.45600092696921024,
+  "chance_balanced": 0.25,
+  "permuted_mean": 0.13009665474444124,
+  "permuted_97.5%": 0.27986371233648577,
+  "p_one_sided": 0.009900990099009901
+}

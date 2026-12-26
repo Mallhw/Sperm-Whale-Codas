@@ -81,3 +81,87 @@ Three of the authors' pickles (`ornaments.p`, `rhythms.p`, `mean_codas.p`) are l
 6. **The ornament rule in the Results text over-flags.** "One more click than the nearest neighbour" marks 277 codas (46% precision against the authors' flags) and shows no position effect (odds ratio 0.98). The Table 1 wording, "in a group of shorter codas" (one more click than the longest same-whale coda within ±10 s), gives 136 codas with 84% precision and 75% recall. The authors' exact list cannot be regenerated from the paper.
 7. **The position effect is partly a sequence-length effect.** Ornamented codas sit in shorter call sequences (median 5 codas vs 7), where more codas count as "first" or "last". Shuffling flags inside each sequence gives an expected odds ratio of 1.2 to 1.3, not 1. Against that baseline the start effect holds (p = 0.002 with the authors' flags, 0.011 with ours); the end effect is borderline (p = 0.029) or absent (p = 0.16).
 8. Ornamented codas are mostly 6-click: a `1+1+3` plus one click. The expert catalogue labels those same codas `6i` or `6-NOISE`.
+
+## Step 3: new experiments
+
+Notebook: `notebooks/03_experiments.ipynb`. Code: `src/tokens.py`, `src/nextcoda.py`, `src/experiments.py`. Tables: `results/03*`. Figures: `figures/03*`.
+
+**Splits.** Never by coda. Dialogue experiments hold out whole **tag deployments** (22 tags, 5 folds), which is stricter than holding out RECs because bouts from one tag share whales and day. Catalogue experiments hold out whole **recording days**. Seeds fixed at 0.
+
+**Tokens.** rhythm (nearest of the authors' 18 centres) | tempo (5 bins, paper's boundaries) | ornament (our group rule). 105 distinct tokens appear, 29 of them once. The top token (`1+1+3` at the slowest tempo) is 34% of codas and the top five are 70%. Unigram entropy is 3.8 bits.
+
+### a) Next-coda prediction
+
+3,621 predicted codas (every coda after the first in its REC), all on held-out tags.
+
+| model | accuracy | perplexity | accuracy, order shuffled | accuracy, speakers shuffled |
+|---|---|---|---|---|
+| most frequent / unigram | 34.3% | 16.8 | 34.2% | |
+| copy previous coda | 50.3% | | 41.1% | |
+| bigram | 52.5% | 10.8 | 43.3% | |
+| trigram | 56.4% | 10.7 | 44.0% | |
+| GRU | 56.3% | 8.1 | 48.1% | |
+| copy this whale's own previous coda | **66.2%** | | 48.0% | 51.5% |
+| bigram + speaker | 62.2% | 14.0 | 46.9% | 52.8% |
+| trigram + speaker | 61.8% | 15.6 | 46.4% | 53.7% |
+| GRU + speaker | 56.3% | 8.0 | 48.6% | 56.0% |
+
+- **Sequence structure is real but about half of the apparent gain is not order.** Trigram beats the most-frequent baseline by 22 points. With codas shuffled inside each REC it still beats it by 10. Those 10 points are bout composition (a bout keeps reusing a few types); the other 12 are true order.
+- **Knowing who spoke helps, and this is the best new result.** "The whale repeats its own last coda" gets 66.2%, against 50.3% for "repeat the previous coda": **+15.9 points, 95% interval +10.2 to +19.8** (resampling whole tags). **Control:** with speaker labels shuffled inside each REC it falls to 51.5%. The bigram model gains +9.7 points from speaker context (interval +6.8 to +11.5) and +0.2 with shuffled speakers. Whales mostly continue their own sequence, not the conversation's.
+- **The GRU does not beat a trigram on accuracy** (difference −0.1 points, interval spans zero). It does give better probabilities (perplexity 8.1 vs 10.7). It gets nothing from speaker inputs.
+- The speaker count models improve accuracy but have **worse perplexity** than the plain n-grams: sparse contexts and over-confident backoff.
+- Accuracy varies a lot across folds (standard deviation 0.13 to 0.15), so only the paired comparisons should be trusted for model ranking.
+- Grouping by REC instead of tag leaves accuracy unchanged but makes perplexity look about 15% better (trigram 9.2 vs 10.7).
+
+### b) Who's talking
+
+**b1. Same whale or different whale, within a bout.** 21,122 pairs of codas (same REC, same click count, within 30 s; 50.7% same-whale). Chance is AUC 0.5.
+
+| features | AUC, held-out tags | AUC, whale labels shuffled |
+|---|---|---|
+| tempo only | 0.71 | 0.50 |
+| rhythm only | 0.67 | 0.46 |
+| tempo + rhythm + ornament | 0.74 | 0.50 |
+| timing only | 0.58 | 0.45 |
+| everything | 0.77 | 0.50 |
+
+Whales in a bout are distinguishable by how they produce codas, well above chance. But the signal fades with time: AUC 0.84 for codas under 5 s apart, 0.79 at 5 to 10 s, 0.72 at 10 to 20 s, 0.66 at 20 to 30 s. Part of it is rubato-style short-term continuity, and part is a more stable per-whale signature.
+
+**b2. Clan and family unit from one catalogue coda** (rhythm and tempo only; held-out recording days).
+
+| task | balanced accuracy | chance | labels permuted by day |
+|---|---|---|---|
+| clan (EC1 vs EC2) | 0.93 | 0.50 | 0.50 |
+| unit (9 EC1 units) | 0.27 | 0.11 | 0.09 (max 0.11) |
+| unit, `1+1+3` codas only | 0.12 | 0.11 | 0.08 (max 0.10) |
+
+Clan is easy, but clans are defined by coda repertoire, so this is close to circular (and only 6 recording days are EC2). Unit is weakly identifiable, and **almost all of that comes from which coda types a unit uses**: inside the single most common type the signal is barely above chance, and plain accuracy (21%) is below always guessing the largest unit (25%).
+
+**b3. The same tagged whale on a different deployment.** 4 whales, 10 tags, 522 codas, leave-one-tag-out. Balanced accuracy 0.46 against chance 0.25; labels permuted across tags give 0.13 on average (97.5th percentile 0.28), p = 0.01. Suggestive of individual signatures that persist across days, but small, and two of the four whales share a family unit while the others do not, so some of this is family dialect.
+
+### c) Turn-taking
+
+**c1. Timing.** Control: each whale's coda train slid by a random offset within the REC (1,000 times).
+
+| measure | observed | random alignment (95% range) |
+|---|---|---|
+| replies that overlap the previous coda | 40.6% | 24.3% (22.3 to 26.5) |
+| replies starting within 1 s | 43.6% | 26.5% (24.3 to 28.7) |
+| transitions that change speaker | 61.8% | 54.8% (51.7 to 58.3) |
+| median reply latency | 1.49 s | 1.98 s (1.91 to 2.05) |
+
+Whales start codas together far more often than independent calling would produce. The reply latency histogram has a sharp peak under 0.6 s and a second bump near 3.5 to 4 s (the next cycle), with a dip in between that the random alignment does not have. This is chorusing: synchronised, overlapping production, not alternating turns.
+
+**c2. Imitation.** 2,239 replies. Control: swap the reply for another coda by the same replying whale.
+
+| does the reply match the previous coda in... | observed | other coda, same REC | other coda within 60 s | other coda within 20 s |
+|---|---|---|---|---|
+| rhythm | 55.0% | 52.7% | 54.3% | 54.9% (p = 0.34) |
+| tempo | 60.7% | 51.2% | 55.4% | 59.3% (p = 0.008) |
+| rhythm + tempo | 40.1% | 33.2% | 36.4% | 39.3% (p = 0.06) |
+| duration gap | 0.179 s | 0.227 s | 0.202 s | 0.186 s (p = 0.009) |
+
+- Against the whole-bout control, replies look like copies on every measure. That is mostly **both whales moving through the same material at the same time**: the tighter the time window for the control, the smaller the effect.
+- **Rhythm is not copied reply by reply** (no effect inside 20 s). **Tempo and duration are, slightly** (about 1.4 points of tempo match and 7 ms of duration beyond what the replier was already doing).
+- Overlapping replies track duration more closely than non-overlapping ones (0.165 s vs 0.189 s gap; both beat their 60 s controls), which agrees with the paper's finding that chorusing whales match rubato.
+- For scale: a whale following itself repeats the rhythm 79% of the time and the tempo 84%.
