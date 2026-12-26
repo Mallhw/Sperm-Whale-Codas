@@ -1,0 +1,5 @@
+method,n_clusters,ARI_vs_paper_rhythm,ARI_vs_CodaType,ARI_labels_shuffled_within_click_count
+kmeans,18,0.601,0.617,0.27
+gmm,23,0.523,0.544,0.196
+centre,18,0.746,0.731,0.361
+clicks_only,8,0.492,0.46,0.492

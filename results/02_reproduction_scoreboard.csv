@@ -1,0 +1,23 @@
+feature,quantity,paper / authors' notebook,ours,verdict
+tempo,EC1 codas in KDE,7737,7737,exact
+tempo,modes (s),0.33 0.51 0.80 1.02 1.26,0.33 0.51 0.80 1.02 1.26,exact
+tempo,boundaries (s),0.45 0.61 0.93 1.08,0.45 0.61 0.93 1.08,exact
+tempo,number of modes,5,5 at bw 0.03-0.04; 9 at 0.02; 3 at 0.06,"matches, bandwidth-dependent"
+rhythm,dialogue rhythm labels from authors' 18 centres,rhythms.p,100.0% identical,exact
+rhythm,number of rhythm types,18 (taken from prior work),KMeans forced to 18; GMM+BIC finds 23,not recovered by clustering
+rhythm,"ARI, our clusters vs paper rhythm classes",not reported,"KMeans 0.601, GMM 0.523, authors' centres 0.746, click count alone 0.492",partial
+rubato,"adjacent same-whale pairs, mean |d duration| (s)",0.05 (notebook 0.0538022),0.0538022,exact
+rubato,random same-type partner (s),0.08 (notebook 0.0798),0.0781,close
+rubato,permutation p,0.0001,0.0001,exact
+rubato,number of pairs,2593,2647,differs by 54
+rubato,effect with random partner from the same whale in the same REC,not tested,"0.026 vs 0.044 s, p = 0.0001",holds under stricter control
+rubato,"Spearman r across triples, (c-a) vs (b-a)",0.57,0.569,exact
+rubato,same statistic on shuffled durations,not reported,"0.49 (global), 0.49 (within whale+type)",paper's r is mostly built in
+ornament,ornamented codas,4% (authors' file: 151 of 3840),group rule 136 (3.5%); nearest rule 277 (7.2%),"group rule close, nearest rule doubles it"
+ornament,our group rule vs authors' flags,none,"precision 0.84, recall 0.75",partial
+ornament,"start of call sequence, odds ratio (authors' flags)","2.00, p = 0.0006","2.00, p = 0.0006",exact
+ornament,"end of call sequence, odds ratio (authors' flags)","1.71, p = 0.008","1.72, p = 0.0088",exact
+ornament,start odds ratio with our group-rule flags,none,"2.04, p = 0.0006",reproduces
+ornament,end odds ratio with our group-rule flags,none,"1.60, p = 0.026","reproduces, weaker"
+ornament,start odds ratio expected from sequence length alone (flags shuffled within sequence),assumed 1,"1.30 [0.84, 1.89], observed 2.04, p = 0.011",effect smaller than Fisher suggests
+ornament,end odds ratio expected from sequence length alone,assumed 1,"1.29 [0.84, 1.89], observed 1.60, p = 0.159",not significant with our flags

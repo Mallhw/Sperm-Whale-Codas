@@ -66,6 +66,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_overview.ipynb
 | notebook | what it does |
 |---|---|
 | `notebooks/01_overview.ipynb` | load both CSVs, row-level sanity checks, summary stats, paper-vs-public count differences |
+| `notebooks/02_reproduce.ipynb` | exchange plots, tempo KDE, rhythm clustering, rubato permutation tests, ornament detection; scoreboard vs the paper |
 
 ## Earlier notebooks
 
